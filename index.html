@@ -57,10 +57,11 @@ body { margin: 0; }
 * { box-sizing: border-box; }
 body {
   background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  --side: clamp(16px, 3vw, 64px);
+  padding-left: max(var(--side), env(safe-area-inset-left, 0px)); padding-right: max(var(--side), env(safe-area-inset-right, 0px));
   padding-block: 0 48px;
 }
-.wrap { max-width: 1180px; margin: 0 auto; }
+.wrap { max-width: 2200px; margin: 0 auto; }
 h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.15; text-wrap: balance; margin: 0; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
@@ -96,7 +97,7 @@ button { font: inherit; color: inherit; }
 .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
 .filters button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: 14px; }
 .filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(250px, 17vw, 380px), 1fr)); gap: 18px; }
 .cover { display: flex; flex-direction: column; text-decoration: none; background: var(--raise); border-radius: 14px; overflow: hidden;
   box-shadow: var(--shadow); transition: transform .18s ease, box-shadow .18s ease; min-width: 0; }
 .cover:hover { transform: translateY(-3px); }
@@ -118,6 +119,8 @@ button { font: inherit; color: inherit; }
 .crumbs .step { display: flex; gap: 14px; color: var(--muted); font-size: 14px; }
 .hero { position: relative; border-radius: 18px; overflow: hidden; min-height: 280px; display: flex; align-items: end; box-shadow: var(--shadow); }
 .hero .art { position: absolute; inset: 0; background: var(--pip-b); }
+.hero .blur { display: none; }
+.hero .art img { object-position: center 12%; }
 .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 25%, var(--shade) 100%); }
 .hero .in { position: relative; z-index: 1; padding: 28px clamp(18px, 4vw, 36px); color: var(--on-art); display: grid; gap: 10px; width: 100%; }
 .hero .eyebrow { color: var(--on-art); opacity: .85; }
@@ -125,8 +128,9 @@ button { font: inherit; color: inherit; }
 .hero .cmd { font-size: 18px; margin: 0; }
 .hero .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .hero .pips { font-size: 22px; margin-right: 6px; }
-.lead { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 28px; margin-top: 28px; align-items: start; }
-.cmdcards { display: flex; gap: 12px; }
+.lead { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; margin-top: 28px; align-items: start; }
+.cmdcards { display: flex; gap: 12px; width: 300px; }
+.cmdcards:has(.card + .card) { width: clamp(300px, 34vw, 500px); }
 .cmdcards .card { flex: 1; }
 .plan { min-width: 0; display: grid; gap: 14px; }
 .plan h2 { font-size: 26px; }
@@ -143,13 +147,13 @@ details.text summary { cursor: pointer; padding: 10px 14px; font-weight: 700; fo
 details.text textarea { display: block; width: 100%; min-height: 220px; border: 0; border-top: 1px solid var(--line); background: var(--raise);
   color: var(--ink); font: 13px/1.5 var(--mono); padding: 12px 14px; resize: vertical; border-radius: 0 0 10px 10px; }
 
-.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; margin-top: 32px;
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1px; margin-top: 10px;
   background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .fig { background: var(--surface); padding: 14px 18px; display: grid; gap: 2px; min-width: 0; }
 .fig b { font-family: var(--mono); font-size: 24px; font-variant-numeric: tabular-nums; }
 .fig span { color: var(--muted); font-size: 13px; }
 
-.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+.charts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .chart { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 18px; min-width: 0; }
 .chart h3 { font-size: 18px; margin-bottom: 12px; }
 .chart h3 small { font: 400 13px var(--body); color: var(--muted); margin-left: 6px; }
@@ -175,19 +179,22 @@ details.text textarea { display: block; width: 100%; min-height: 220px; border: 
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .seg button { border: 0; background: var(--surface); padding: 8px 14px; cursor: pointer; font-size: 14px; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-.group { margin-top: 26px; }
+#binder { --cols: 2; container-type: inline-size; }
+#binder:has(.grid) { display: flex; flex-wrap: wrap; column-gap: 18px; } /* sections that fit share a line */
+.group { max-width: 100%; padding-top: 26px; break-inside: avoid; }
 .group h3 { font-size: 21px; display: flex; gap: 10px; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 14px; }
 .group h3 .c { font: 600 14px var(--mono); color: var(--muted); }
 .group h3 .s { margin-left: auto; font: 13px var(--mono); color: var(--muted); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 18px 16px; }
+.grid { display: flex; flex-wrap: wrap; gap: 20px 18px; }
+.grid .card { width: 156px; width: calc((100cqw - (var(--cols) - 1) * 18px) / var(--cols) - .01px); }
 .card { position: relative; display: grid; align-content: start; gap: 6px; text-align: left; background: none; border: 0; padding: 0; cursor: zoom-in; min-width: 0; }
 .card .img { display: block; width: 100%; aspect-ratio: 672 / 936; border-radius: 4.8% / 3.5%; background: var(--line);
   box-shadow: var(--shadow); transition: transform .15s ease; }
 .card:hover .img { transform: translateY(-3px) rotate(-.6deg); }
 .card .qty { position: absolute; top: 8px; left: 8px; background: var(--shade); color: var(--on-art); font: 700 13px var(--mono); padding: 2px 7px; border-radius: 999px; }
 .card .gc { position: absolute; top: 8px; right: 8px; background: var(--accent); color: var(--on-accent); font: 700 11px var(--mono); padding: 2px 7px; border-radius: 999px; letter-spacing: .04em; }
-.card .nm { font-size: 13.5px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
-.card .ln { display: flex; justify-content: space-between; gap: 6px; align-items: center; font-size: 13px; }
+.card .nm { font-size: clamp(13.5px, 1.1vw, 15px); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.card .ln { display: flex; justify-content: space-between; gap: 6px; align-items: center; font-size: clamp(13px, 1.1vw, 15px); }
 .card .ln .pr { font-family: var(--mono); color: var(--muted); font-size: 12px; white-space: nowrap; }
 .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--surface); }
@@ -220,7 +227,8 @@ dialog .close { position: absolute; top: 14px; right: 14px; padding: 8px 14px; }
 
 @media (max-width: 760px) {
   .lead { grid-template-columns: 1fr; }
-  .cmdcards { max-width: 340px; }
+  .cmdcards, .cmdcards:has(.card + .card) { width: min(100%, 340px); }
+  .figures { grid-template-columns: 1fr 1fr; }
   .charts { grid-template-columns: 1fr; }
   .zoom { grid-template-columns: 1fr; padding: 18px; gap: 18px; }
   .zoom .img { max-width: 420px; margin-inline: auto; width: 100%; }
@@ -229,9 +237,30 @@ dialog .close { position: absolute; top: 14px; right: 14px; padding: 8px 14px; }
   .hero { min-height: 230px; }
 }
 @media (max-width: 420px) {
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hbar { grid-template-columns: 92px minmax(0, 1fr) 34px; }
 }
+@media (min-width: 560px) { #binder { --cols: 3; } }
+@media (min-width: 761px) { /* the art stays sharp on the right and fades into a blurred copy of itself */
+  .hero .blur { display: flex; filter: blur(30px) brightness(.55); transform: scale(1.15); }
+  .hero .art:not(.blur) { left: auto; width: 50%; background: none; mask-image: linear-gradient(90deg, transparent, #000 45%); }
+}
+@media (min-width: 800px) { #binder { --cols: 4; } }
+@media (min-width: 1150px) {
+  #binder { --cols: 5; }
+  .hero { min-height: 340px; }
+}
+@media (min-width: 1440px) {
+  #binder { --cols: 6; }
+  #binder:has(table) { columns: 2; column-gap: 28px; }
+  .charts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1760px) {
+  #binder { --cols: 7; }
+  .lead { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.15fr); gap: 36px; }
+  .cmdcards { width: 360px; }
+  .charts { grid-column: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 2100px) { #binder { --cols: 8; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -365,6 +394,7 @@ function cardTile(c) {
 function renderBinder(d) {
   const q = ($("#find")?.value || "").trim().toLowerCase();
   const html = TYPE_ORDER.map(t => {
+    if (t === "Commander" && view === "cards" && !q) return ""; /* already big at the top of the page */
     const cs = d.cards.filter(c => c.t === t && (!q || c.n.toLowerCase().includes(q) || (c.type || "").toLowerCase().includes(q)));
     if (!cs.length) return "";
     const n = cs.reduce((a, c) => a + c.q, 0), sum = cs.reduce((a, c) => a + c.q * c.p, 0);
@@ -394,7 +424,7 @@ function renderDeck(d) {
       <span class="step"><a href="#${prev.slug}">‹ ${esc(prev.label)}</a><a href="#${next.slug}">${esc(next.label)} ›</a></span>
     </nav>
     <header class="hero">
-      <div class="art">${arts(d)}</div>
+      <div class="art blur">${arts(d)}</div><div class="art">${arts(d)}</div>
       <div class="in">
         <div class="eyebrow">${esc(d.archetype)}</div>
         <h1>${esc(d.label)}</h1>
@@ -412,22 +442,22 @@ function renderDeck(d) {
           <span class="hint">${total(d)} cards, one per line. Paste into Moxfield, Archidekt or EDHLab.</span>
         </div>
         <details class="text"><summary>Show the decklist as text</summary><textarea id="plain" readonly aria-label="Decklist as text">${esc(d.plain)}</textarea></details>
+        <div class="figures">
+          <div class="fig"><b>${total(d)}</b><span>cards</span></div>
+          <div class="fig"><b>${avgMV(d).toFixed(2)}</b><span>average mana value</span></div>
+          <div class="fig"><b>${s.lands}</b><span>lands</span></div>
+          ${PRICES ? `<div class="fig"><b>${brl0.format(d.price)}</b><span>price</span></div>` : ""}
+          <div class="fig" title="${esc(s.gcs.join(", ") || "none")}"><b>${s.gcs.length}${d.bracket === "2" ? "" : "/3"}</b><span>Game Changers${s.gcs.length ? ": " + esc(s.gcs.join(", ")) : ""}</span></div>
+        </div>
       </div>
-    </section>
-    <section class="figures">
-      <div class="fig"><b>${total(d)}</b><span>cards</span></div>
-      <div class="fig"><b>${avgMV(d).toFixed(2)}</b><span>average mana value</span></div>
-      <div class="fig"><b>${s.lands}</b><span>lands</span></div>
-      ${PRICES ? `<div class="fig"><b>${brl0.format(d.price)}</b><span>price</span></div>` : ""}
-      <div class="fig" title="${esc(s.gcs.join(", ") || "none")}"><b>${s.gcs.length}${d.bracket === "2" ? "" : "/3"}</b><span>Game Changers${s.gcs.length ? ": " + esc(s.gcs.join(", ")) : ""}</span></div>
-    </section>
-    <section class="charts">
-      <div class="chart"><h3>Mana curve <small>nonland cards</small></h3>
-        <div class="curve">${s.curve.map((v, i) => `<div class="col"><span class="val">${v || ""}</span><span class="track"><span class="bar" style="height:${v / maxCurve * 100}%"></span></span><span class="lab">${i === 7 ? "7+" : i}</span></div>`).join("")}</div>
+      <div class="charts">
+        <div class="chart"><h3>Mana curve <small>nonland cards</small></h3>
+          <div class="curve">${s.curve.map((v, i) => `<div class="col"><span class="val">${v || ""}</span><span class="track"><span class="bar" style="height:${v / maxCurve * 100}%"></span></span><span class="lab">${i === 7 ? "7+" : i}</span></div>`).join("")}</div>
+        </div>
+        <div class="chart"><h3>Card types</h3>${bars(s.types.map(t => ({ k: t.k, v: t.v })))}</div>
+        <div class="chart"><h3>Color pips <small>mana symbols in costs</small></h3>${colItems.length ? bars(colItems, i => `var(--pip-${i.c.toLowerCase()})`) : '<p class="empty">Colorless: no colored mana symbols.</p>'}</div>
+        <div class="chart"><h3>What the cards do</h3>${roleItems.length ? bars(roleItems) : '<p class="empty">No roles tagged.</p>'}</div>
       </div>
-      <div class="chart"><h3>Card types</h3>${bars(s.types.map(t => ({ k: t.k, v: t.v })))}</div>
-      <div class="chart"><h3>Color pips <small>mana symbols in costs</small></h3>${colItems.length ? bars(colItems, i => `var(--pip-${i.c.toLowerCase()})`) : '<p class="empty">Colorless: no colored mana symbols.</p>'}</div>
-      <div class="chart"><h3>What the cards do</h3>${roleItems.length ? bars(roleItems) : '<p class="empty">No roles tagged.</p>'}</div>
     </section>
     <div class="binderhead">
       <h2>The cards</h2>
